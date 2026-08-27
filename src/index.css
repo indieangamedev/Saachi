@@ -1,0 +1,731 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@400;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Fredoka', 'Comic Sans MS', 'Baloo 2', system-ui, sans-serif;
+  background: #1a0b2e;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tiled photo background                                              */
+/* ------------------------------------------------------------------ */
+
+.bg-gallery {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  display: grid;
+  grid-template-columns: repeat(var(--bg-cols, 6), 1fr);
+  grid-auto-rows: auto;
+  overflow: hidden;
+}
+
+.bg-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.15);
+  animation: tile-drift 14s ease-in-out infinite;
+  animation-delay: var(--tile-delay, 0s);
+}
+
+.bg-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 46, 176, 0.25), rgba(78, 205, 255, 0.2));
+  mix-blend-mode: overlay;
+}
+
+@keyframes tile-drift {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(26, 11, 46, 0.58), rgba(10, 4, 20, 0.85) 70%),
+    rgba(8, 3, 18, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+.bg-fallback-note {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  z-index: 50;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  background: rgba(0,0,0,0.4);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-family: monospace;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout shell                                                         */
+/* ------------------------------------------------------------------ */
+
+.app-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 48px;
+  position: relative;
+}
+
+.screen {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Breaking news banner                                                 */
+/* ------------------------------------------------------------------ */
+
+.alert-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  max-width: min(92vw, 640px);
+  background: linear-gradient(100deg, #ff0044, #ff8c00);
+  border: 3px solid #fff;
+  border-radius: 14px;
+  padding: 10px 20px;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(255, 0, 68, 0.65);
+}
+
+.alert-banner__text {
+  display: inline-block;
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(13px, 3.4vw, 17px);
+  letter-spacing: 0.3px;
+  -webkit-text-stroke: 0.4px rgba(0, 0, 0, 0.7);
+  text-shadow:
+    1.5px 1.5px 0 #000,
+    -1.5px -1.5px 0 #000,
+    1.5px -1.5px 0 #000,
+    -1.5px 1.5px 0 #000;
+  animation: pop-in 0.4s ease;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared cringe text effects                                           */
+/* ------------------------------------------------------------------ */
+
+.glow-title {
+  font-family: 'Baloo 2', 'Comic Sans MS', cursive;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+  /* Solid color + a crisp black outline carries readability; the colored
+     glow sits further out so it reads as "neon halo" instead of muddying
+     the letterforms themselves. -webkit-text-stroke gives a clean edge on
+     top of the shadow-based outline for browsers that support it. */
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.85);
+  text-shadow:
+    2px 2px 0 #000,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    0 0 14px #ff2fb0,
+    0 0 26px #ffd93d;
+  animation: wiggle 2.4s ease-in-out infinite, glow-cycle 3.6s ease-in-out infinite;
+}
+
+@keyframes glow-cycle {
+  0%, 100% {
+    text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+      0 0 14px #ff2fb0, 0 0 26px #ffd93d;
+  }
+  33% {
+    text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+      0 0 14px #6ec6ff, 0 0 26px #ff2fb0;
+  }
+  66% {
+    text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+      0 0 14px #ffd93d, 0 0 26px #6ec6ff;
+  }
+}
+
+/* A solid, blurred backdrop placed behind any block of text so it stays
+   readable no matter how busy the photo background gets underneath it. */
+.cringe-panel {
+  background: rgba(8, 3, 18, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 22px;
+  padding: 18px 24px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes gradient-shift {
+  to { background-position: 300% center; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  50% { transform: rotate(1.5deg) scale(1.03); }
+}
+
+.bounce-text {
+  display: inline-block;
+  animation: bounce-scale 1.6s ease-in-out infinite;
+}
+
+@keyframes bounce-scale {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.05); }
+  50% { transform: translateY(0) scale(0.98); }
+}
+
+.wobble {
+  animation: wiggle 2s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Countdown screen                                                     */
+/* ------------------------------------------------------------------ */
+
+.countdown-card {
+  background: rgba(20, 8, 40, 0.72);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-radius: 28px;
+  padding: 28px 20px 32px;
+  box-shadow: 0 0 60px rgba(255, 47, 176, 0.25), inset 0 0 40px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  width: 100%;
+}
+
+.countdown-sub {
+  font-size: clamp(15px, 3.6vw, 20px);
+  font-weight: 700;
+  color: #ffd93d;
+  text-shadow: 0 0 10px rgba(255, 217, 61, 0.6), 1px 1px 0 rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.9);
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+  margin-top: 22px;
+  width: 100%;
+}
+
+@media (min-width: 520px) {
+  .countdown-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.countdown-unit {
+  background: linear-gradient(160deg, rgba(20, 8, 40, 0.55), rgba(20, 8, 40, 0.35));
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  padding: 12px 4px;
+  min-width: 0;
+}
+
+.countdown-value {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: 0.5px rgba(0, 0, 0, 0.8);
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    0 0 12px #ff2fb0;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-label {
+  font-size: clamp(10px, 2vw, 12px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.9);
+  margin-top: 2px;
+}
+
+.countdown-emojis {
+  font-size: clamp(24px, 6vw, 36px);
+  margin-top: 18px;
+  letter-spacing: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Start party overlay                                                  */
+/* ------------------------------------------------------------------ */
+
+.start-party-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255,47,176,0.35), rgba(10,4,20,0.92));
+}
+
+.start-party-button {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 800;
+  color: #1a0b2e;
+  background: linear-gradient(90deg, #ffd93d, #ff8c42, #ff2fb0);
+  background-size: 220% auto;
+  border: 4px solid #fff;
+  border-radius: 999px;
+  padding: 22px 34px;
+  cursor: pointer;
+  box-shadow: 0 0 50px rgba(255, 217, 61, 0.7);
+  animation: bounce-scale 1.2s ease-in-out infinite, gradient-shift 3s linear infinite;
+}
+
+.start-party-button:active {
+  transform: scale(0.95);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gift box                                                              */
+/* ------------------------------------------------------------------ */
+
+.giftbox-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 10px;
+}
+
+.giftbox-caption {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(18px, 5vw, 26px);
+  font-weight: 800;
+  color: #ffd93d;
+  text-shadow: 0 0 14px rgba(255, 217, 61, 0.8), 1px 1px 0 rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.9);
+}
+
+.giftbox-wrap {
+  position: relative;
+  width: clamp(160px, 40vw, 220px);
+  height: clamp(160px, 40vw, 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.giftbox-glow {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 217, 61, 0.55), transparent 65%);
+  filter: blur(6px);
+  animation: pulse-glow 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { transform: scale(0.92); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.giftbox-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.giftbox {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: bounce-scale 1.5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.giftbox.is-opening {
+  animation: shake-hard 0.5s ease-in-out;
+}
+
+@keyframes shake-hard {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-6deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(4deg); }
+}
+
+.giftbox-base {
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  width: 80%;
+  height: 55%;
+  background: linear-gradient(135deg, #ff2fb0, #b31878);
+  border-radius: 10px 10px 16px 16px;
+  box-shadow: 0 10px 30px rgba(255, 47, 176, 0.45);
+}
+
+.giftbox-base::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  transform: translateX(-50%);
+  background: #ffd93d;
+}
+
+.giftbox-lid {
+  position: absolute;
+  top: 22%;
+  left: 4%;
+  width: 92%;
+  height: 22%;
+  background: linear-gradient(135deg, #ff5fc4, #d1268f);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  transform-origin: 10% 100%;
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.7s ease;
+  z-index: 3;
+}
+
+.giftbox-lid::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  transform: translateX(-50%);
+  background: #ffd93d;
+}
+
+.giftbox.is-opening .giftbox-lid,
+.giftbox.is-open .giftbox-lid {
+  transform: rotate(-115deg) translate(-10%, -20%);
+  opacity: 0.95;
+}
+
+.giftbox-bow {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(30px, 8vw, 46px);
+  z-index: 4;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.6));
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.giftbox.is-opening .giftbox-bow,
+.giftbox.is-open .giftbox-bow {
+  transform: translate(-50%, -140%) rotate(25deg) scale(1.2);
+  opacity: 0.9;
+}
+
+.giftbox-sparkle {
+  position: absolute;
+  font-size: 22px;
+  animation: sparkle-twinkle 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(25deg); }
+}
+
+.giftbox-burst {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+}
+
+.giftbox-burst span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 26px;
+  opacity: 0;
+}
+
+.giftbox.is-opening .giftbox-burst span {
+  animation: burst-out 0.8s ease-out forwards;
+}
+
+@keyframes burst-out {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx, 60px)), calc(-50% + var(--by, -60px))) scale(1.3) rotate(180deg); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Image reveal                                                         */
+/* ------------------------------------------------------------------ */
+
+.reveal-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 10px;
+}
+
+.reveal-photo-wrap {
+  position: relative;
+  width: clamp(220px, 60vw, 320px);
+  animation: emerge 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-photo-wrap.is-leaving {
+  animation: fade-away 0.7s ease forwards;
+}
+
+@keyframes emerge {
+  0% { transform: translateY(60px) scale(0.4) rotate(-8deg); opacity: 0; }
+  60% { transform: translateY(-10px) scale(1.05) rotate(3deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes fade-away {
+  to { transform: translateY(-50px) scale(0.6) rotate(10deg); opacity: 0; }
+}
+
+.reveal-photo-frame {
+  position: relative;
+  border-radius: 20px;
+  padding: 8px;
+  background: linear-gradient(135deg, #ffd93d, #ff2fb0, #6ec6ff, #ffd93d);
+  background-size: 300% auto;
+  animation: gradient-shift 3s linear infinite, float-updown 3.5s ease-in-out infinite;
+  box-shadow: 0 0 45px rgba(255, 47, 176, 0.55);
+}
+
+@keyframes float-updown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.reveal-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  object-fit: cover;
+  aspect-ratio: 1 / 1;
+  background: #333;
+}
+
+.reveal-decor {
+  position: absolute;
+  font-size: 26px;
+  animation: spin-slow 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.reveal-caption {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: clamp(18px, 5vw, 26px);
+  color: #ffd93d;
+  text-shadow: 0 0 16px rgba(255, 217, 61, 0.8), 1px 1px 0 rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.9);
+}
+
+/* ------------------------------------------------------------------ */
+/* Birthday message                                                      */
+/* ------------------------------------------------------------------ */
+
+.message-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 6px 30px;
+}
+
+.message-heading {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: clamp(24px, 6.5vw, 42px);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.85em;
+  min-width: 3px;
+  background: #ffd93d;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  box-shadow: 0 0 8px #ffd93d;
+  animation: blink-caret 0.8s step-end infinite;
+}
+
+.typewriter-line {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 3px solid #ffd93d;
+  margin: 0 auto;
+  animation: typing 1.6s steps(28, end), blink-caret 0.75s step-end infinite;
+  max-width: 100%;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  50% { border-color: transparent; }
+}
+
+.message-line {
+  font-size: clamp(17px, 4.5vw, 22px);
+  font-weight: 600;
+  color: #fff;
+  text-shadow:
+    1px 1px 0 rgba(0,0,0,0.95), -1px -1px 0 rgba(0,0,0,0.95),
+    1px -1px 0 rgba(0,0,0,0.95), -1px 1px 0 rgba(0,0,0,0.95),
+    0 2px 8px rgba(0,0,0,0.7);
+}
+
+.message-line--age {
+  color: #8fd4ff;
+  text-shadow:
+    0 0 12px rgba(110, 198, 255, 0.9),
+    1px 1px 0 rgba(0,0,0,0.95), -1px -1px 0 rgba(0,0,0,0.95),
+    1px -1px 0 rgba(0,0,0,0.95), -1px 1px 0 rgba(0,0,0,0.95);
+  font-weight: 700;
+}
+
+.message-line--sig {
+  margin-top: 10px;
+  font-size: clamp(15px, 3.8vw, 18px);
+  color: #ffd93d;
+  font-style: italic;
+  text-shadow:
+    1px 1px 0 rgba(0,0,0,0.95), -1px -1px 0 rgba(0,0,0,0.95),
+    1px -1px 0 rgba(0,0,0,0.95), -1px 1px 0 rgba(0,0,0,0.95);
+}
+
+.hearts-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -40px;
+  font-size: 22px;
+  animation: float-up linear infinite;
+  opacity: 0.9;
+}
+
+@keyframes float-up {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(-110vh) translateX(var(--drift, 20px)) rotate(360deg); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Confetti                                                              */
+/* ------------------------------------------------------------------ */
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  opacity: 0.95;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(110vh) rotate(720deg); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Misc / responsive                                                    */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 400px) {
+  .countdown-card { padding: 20px 12px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
